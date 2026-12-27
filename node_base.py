@@ -54,6 +54,10 @@ def _eval_expr(expr: str, item_json: dict, context: dict | None = None) -> Any:
     # Traverse nested dot-notation paths
     val = target_dict
     if path_str:
+        # list and key brackets, as the drag from the input tree writes them:
+        # ToDo[0].title -> ToDo.0.title, ['my key'] -> .my key
+        path_str = re.sub(r"\[\s*(-?\d+)\s*\]", r".\1", path_str)
+        path_str = re.sub(r"\[\s*(['\"])(.*?)\1\s*\]", r".\2", path_str)
         for part in path_str.lstrip(".").split("."):
             if not part:
                 continue
